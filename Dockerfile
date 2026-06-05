@@ -17,11 +17,18 @@ WORKDIR /app
 COPY pyproject.toml .
 RUN pip install --no-cache-dir -e ".[dev]"
 
-# Pre-download Docling ML models to avoid cold-start delay at runtime
-# (adds ~2 GB to image; remove this line if you prefer on-demand download)
-RUN python -c "from src.converters.docling_engine import DoclingEngine; DoclingEngine()._get_converter()" || true
-
 COPY . .
+
+# Pre-download Docling ML models to avoid cold-start delay at runtime.
+# (adds ~2-3 GB to image; comment out to prefer on-demand download)
+RUN python -c "
+from docling.document_converter import DocumentConverter, PdfFormatOption
+from docling.datamodel.pipeline_options import PdfPipelineOptions
+from docling.datamodel.base_models import InputFormat
+opts = PdfPipelineOptions(); opts.do_ocr = True; opts.do_table_structure = True
+DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)})
+print('Docling models ready.')
+" || echo "Model pre-download skipped (will download on first use)"
 
 EXPOSE 8000
 

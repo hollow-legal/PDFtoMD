@@ -44,6 +44,9 @@ const btnNew      = document.getElementById('btn-new');
 const btnRetry    = document.getElementById('btn-retry');
 const errorMsg    = document.getElementById('error-msg');
 const maxSizeEl   = document.getElementById('max-size');
+const tabBtns     = document.querySelectorAll('.tab-btn');
+const paneLeft    = document.querySelector('.pane-left');
+const paneRight   = document.querySelector('.pane-right');
 
 // ── Init ─────────────────────────────────────────────────────────────────────
 async function init() {
@@ -233,5 +236,28 @@ function showError(msg) {
   showScreen('error');
 }
 
+// ── Mobile tab switching ───────────────────────────────────────────────────────
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    const target = btn.dataset.pane;
+    paneLeft.classList.toggle('active', target === 'markdown');
+    paneRight.classList.toggle('active', target === 'preview');
+  });
+});
+
+function activateDefaultTab() {
+  paneRight.classList.add('active');
+  paneLeft.classList.remove('active');
+  tabBtns.forEach(b => {
+    const isPreview = b.dataset.pane === 'preview';
+    b.classList.toggle('active', isPreview);
+    b.setAttribute('aria-selected', isPreview ? 'true' : 'false');
+  });
+}
+
 // ── Boot ──────────────────────────────────────────────────────────────────────
+activateDefaultTab();
 init();

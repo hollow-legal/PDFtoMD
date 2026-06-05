@@ -56,8 +56,12 @@
     <section id="result-screen" hidden>
       <div class="result-toolbar">
         <button id="btn-new" class="btn btn-ghost">← Nova conversão</button>
+        <div class="mobile-tabs" role="tablist">
+          <button class="tab-btn active" data-pane="preview" role="tab" aria-selected="true">Preview</button>
+          <button class="tab-btn" data-pane="markdown" role="tab" aria-selected="false">Markdown</button>
+        </div>
         <div class="result-actions">
-          <button id="btn-copy" class="btn btn-secondary">Copiar Markdown</button>
+          <button id="btn-copy" class="btn btn-secondary">Copiar</button>
           <button id="btn-download" class="btn btn-primary">Baixar .md</button>
         </div>
       </div>
