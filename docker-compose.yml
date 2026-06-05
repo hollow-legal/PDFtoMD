@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/tmp
+    environment:
+      # DeepSeek Vision fallback (optional)
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      VLM_FALLBACK_ENABLED: ${VLM_FALLBACK_ENABLED:-true}
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-50}
+      JOB_TTL_SECONDS: ${JOB_TTL_SECONDS:-3600}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  uploads:
