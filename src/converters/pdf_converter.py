@@ -8,6 +8,7 @@ import fitz
 from src.config import settings
 from src.converters.base import BaseConverter, ConversionResult
 from src.converters.docling_engine import DoclingEngine
+from src.converters.header_footer_filter import detect_repeating_texts, strip_repeating_texts
 from src.converters.image_processor import ImageProcessor
 from src.converters.vlm_engine import VLMEngine
 
@@ -43,9 +44,14 @@ class PDFConverter(BaseConverter):
         total_pages = len(page_types)
         pages_via_vlm = 0
 
+        # Detect repetitive headers/footers before running Docling
+        repeating_texts, has_page_numbers = detect_repeating_texts(input_path)
+
         # Docling handles all pages — it's best at structured text
         docling_result = self._docling.convert(input_path)
-        docling_md = docling_result.full_markdown
+        docling_md = strip_repeating_texts(
+            docling_result.full_markdown, repeating_texts, has_page_numbers
+        )
 
         # VLM fallback: only for pages with no extractable text (scanned/image pages)
         vlm_parts: list[tuple[int, str]] = []
